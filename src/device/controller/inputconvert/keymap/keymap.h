@@ -132,6 +132,8 @@ public:
     int getWheelUpKey();
     int getWheelDownKey();
 
+    bool isValid();
+
     bool isValidMouseMoveMap();
     bool isValidSteerWheelMap();
     const KeyMap::KeyMapNode &getMouseMoveMap();
@@ -168,6 +170,7 @@ private:
 private:
     static QString s_keyMapPath;
 
+    bool m_loaded = false;
     QVector<KeyMapNode> m_keyMapNodes;
     KeyNode m_switchKey = { AT_KEY, Qt::Key_QuoteLeft };
     int m_releaseMouseKey = Qt::Key_unknown;

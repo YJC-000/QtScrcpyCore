@@ -182,6 +182,10 @@ bool InputConvertGame::isCurrentCustomKeymap()
 void InputConvertGame::loadKeyMap(const QString &json)
 {
     m_keyMap.loadKeyMap(json);
+    // 脚本加载成功后自动进入键位映射模式，不需要再按 ~ 手动切换
+    if (m_keyMap.isValid() && !m_gameMap) {
+        switchGameMap();
+    }
 }
 
 void InputConvertGame::updateSize(const QSize &frameSize, const QSize &showSize)

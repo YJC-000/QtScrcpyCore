@@ -14,6 +14,7 @@ KeyMap::~KeyMap() {}
 
 void KeyMap::loadKeyMap(const QString &json)
 {
+    m_loaded = false;
     QString errorString;
     QJsonParseError jsonError;
     QJsonDocument jsonDoc;
@@ -352,6 +353,7 @@ void KeyMap::loadKeyMap(const QString &json)
     }
     // this must be called after m_keyMapNodes is stable
     makeReverseMap();
+    m_loaded = true;
     qInfo() << "Script updated, current keymap mode:normal, Press ~ key to switch keymap mode";
 
 parseError:
@@ -403,6 +405,11 @@ int KeyMap::getReleaseMouseKey()
 const KeyMap::KeyMapNode &KeyMap::getMouseMoveMap()
 {
     return m_keyMapNodes[m_idxMouseMove];
+}
+
+bool KeyMap::isValid()
+{
+    return m_loaded;
 }
 
 bool KeyMap::isValidMouseMoveMap()
