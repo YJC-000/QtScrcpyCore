@@ -126,6 +126,11 @@ public:
     // 纯鼠标开关：只切换“鼠标是否被映射接管”，不产生任何触摸
     bool isValidReleaseMouseKey();
     int getReleaseMouseKey();
+    // 附加释放鼠标的按键（数组）：按键执行自己的映射动作后，再切换鼠标释放状态
+    bool isReleaseMouseExtraKey(int key);
+    // 鼠标滚轮映射到某个按键（滚轮上/下各映射一个键，可为空）
+    int getWheelUpKey();
+    int getWheelDownKey();
 
     bool isValidMouseMoveMap();
     bool isValidSteerWheelMap();
@@ -166,6 +171,9 @@ private:
     QVector<KeyMapNode> m_keyMapNodes;
     KeyNode m_switchKey = { AT_KEY, Qt::Key_QuoteLeft };
     int m_releaseMouseKey = Qt::Key_unknown;
+    QVector<int> m_releaseMouseExtraKeys;
+    int m_wheelUpKey = Qt::Key_unknown;
+    int m_wheelDownKey = Qt::Key_unknown;
 
     // just for return
     KeyMapNode m_invalidNode;

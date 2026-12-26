@@ -52,6 +52,34 @@ void KeyMap::loadKeyMap(const QString &json)
         }
     }
 
+    // releaseMouseKeys（可选，数组）：这些键照常执行自己的映射动作，抬起后再切换鼠标释放状态
+    if (rootObj.value("releaseMouseKeys").isArray()) {
+        QJsonArray arr = rootObj.value("releaseMouseKeys").toArray();
+        for (const QJsonValue &v : arr) {
+            if (!v.isString()) {
+                continue;
+            }
+            int k = m_metaEnumKey.keyToValue(v.toString().toStdString().c_str());
+            if (k != -1) {
+                m_releaseMouseExtraKeys.append(k);
+            }
+        }
+    }
+
+    // wheelUpKey / wheelDownKey（可选）：鼠标滚轮上下滚动时，模拟按下对应按键
+    if (checkItemString(rootObj, "wheelUpKey")) {
+        QPair<ActionType, int> wk = getItemKey(rootObj, "wheelUpKey");
+        if (wk.first == AT_KEY) {
+            m_wheelUpKey = wk.second;
+        }
+    }
+    if (checkItemString(rootObj, "wheelDownKey")) {
+        QPair<ActionType, int> wk = getItemKey(rootObj, "wheelDownKey");
+        if (wk.first == AT_KEY) {
+            m_wheelDownKey = wk.second;
+        }
+    }
+
     // mouseMoveMap
     if (checkItemObject(rootObj, "mouseMoveMap")) {
         QJsonObject mouseMoveMap = getItemObject(rootObj, "mouseMoveMap");
@@ -569,4 +597,19 @@ bool KeyMap::checkForSteerWhell(const QJsonObject &node)
 bool KeyMap::checkForDrag(const QJsonObject &node)
 {
     return checkItemString(node, "key") && checkItemPos(node, "startPos") && checkItemPos(node, "endPos");
+}
+
+bool KeyMap::isReleaseMouseExtraKey(int key)
+{
+    return m_releaseMouseExtraKeys.contains(key);
+}
+
+int KeyMap::getWheelUpKey()
+{
+    return m_wheelUpKey;
+}
+
+int KeyMap::getWheelDownKey()
+{
+    return m_wheelDownKey;
 }

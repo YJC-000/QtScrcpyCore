@@ -1,4 +1,5 @@
 #include <QDebug>
+#include <QKeyEvent>
 #include <QCursor>
 #include <QGuiApplication>
 #include <QTimer>
@@ -54,6 +55,23 @@ void InputConvertGame::wheelEvent(const QWheelEvent *from, const QSize &frameSiz
 {
     if (m_gameMap) {
         updateSize(frameSize, showSize);
+        // 滚轮映射：滚一格模拟一次按键按下+抬起（例如切换快捷栏）
+        if (!m_needBackMouseMove && from) {
+            const int delta = from->angleDelta().y();
+            int key = 0;
+            if (delta > 0 && m_keyMap.getWheelUpKey() != Qt::Key_unknown) {
+                key = m_keyMap.getWheelUpKey();
+            } else if (delta < 0 && m_keyMap.getWheelDownKey() != Qt::Key_unknown) {
+                key = m_keyMap.getWheelDownKey();
+            }
+            if (key != 0) {
+                QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier);
+                keyEvent(&press, frameSize, showSize);
+                QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier);
+                keyEvent(&release, frameSize, showSize);
+                return;
+            }
+        }
     } else {
         InputConvertNormal::wheelEvent(from, frameSize, showSize);
     }
@@ -79,6 +97,14 @@ void InputConvertGame::keyEvent(const QKeyEvent *from, const QSize &frameSize, c
             hideMouseCursor(!m_needBackMouseMove);
         }
         return;
+    }
+
+    // 附加释放鼠标的按键：先执行自己的映射动作（如打开背包），抬起后再切换鼠标释放状态
+    if (QEvent::KeyRelease == from->type() && m_keyMap.isReleaseMouseExtraKey(from->key())) {
+        QTimer::singleShot(0, this, [this]() {
+            m_needBackMouseMove = !m_needBackMouseMove;
+            hideMouseCursor(!m_needBackMouseMove);
+        });
     }
 
     const KeyMap::KeyMapNode &node = m_keyMap.getKeyMapNodeKey(from->key());
