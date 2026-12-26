@@ -1,7 +1,9 @@
+#include <QDebug>
 #include <QDir>
 #include <QMessageBox>
 #include <QTimer>
 
+#include "adbprocess.h"
 #include "controller.h"
 #include "devicemsg.h"
 #include "decoder.h"
@@ -262,6 +264,30 @@ void Device::initSignals()
             if (success) {
                 double diff = m_startTimeCount.elapsed() / 1000.0;
                 qInfo() << QString("server start finish in %1s").arg(diff).toStdString().c_str();
+
+                // ensure the drop-file directory exists on device (create once, reuse afterwards)
+                if (!m_params.pushFilePath.trimmed().isEmpty()) {
+                    qsc::AdbProcess *mkDir = new qsc::AdbProcess;
+                    connect(mkDir, &qsc::AdbProcess::adbProcessResult, mkDir,
+                            [mkDir](qsc::AdbProcess::ADB_EXEC_RESULT processResult) {
+                        switch (processResult) {
+                        case qsc::AdbProcess::AER_SUCCESS_EXEC:
+                            mkDir->deleteLater();
+                            break;
+                        case qsc::AdbProcess::AER_ERROR_START:
+                        case qsc::AdbProcess::AER_ERROR_EXEC:
+                        case qsc::AdbProcess::AER_ERROR_MISSING_BINARY:
+                            qWarning("create push dir failed");
+                            mkDir->deleteLater();
+                            break;
+                        default:
+                            break;
+                        }
+                    });
+                    QStringList mkArgs;
+                    mkArgs << "shell" << "mkdir" << "-p" << m_params.pushFilePath;
+                    mkDir->execute(m_params.serial, mkArgs);
+                }
 
                 // init recorder
                 if (m_recorder) {
