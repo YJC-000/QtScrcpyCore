@@ -72,6 +72,15 @@ void InputConvertGame::keyEvent(const QKeyEvent *from, const QSize &frameSize, c
         return;
     }
 
+    // 只切换鼠标释放状态的按键：不产生任何触摸，也不影响其他按键映射
+    if (m_keyMap.isValidReleaseMouseKey() && m_keyMap.getReleaseMouseKey() == from->key()) {
+        if (QEvent::KeyRelease == from->type()) {
+            m_needBackMouseMove = !m_needBackMouseMove;
+            hideMouseCursor(!m_needBackMouseMove);
+        }
+        return;
+    }
+
     const KeyMap::KeyMapNode &node = m_keyMap.getKeyMapNodeKey(from->key());
     // 处理特殊按键：可以释放出鼠标的按键
     if (m_needBackMouseMove && KeyMap::KMT_CLICK == node.type && node.data.click.switchMap) {

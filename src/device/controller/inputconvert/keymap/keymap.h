@@ -123,6 +123,9 @@ public:
     const KeyMap::KeyMapNode &getKeyMapNodeMouse(int key);
     bool isSwitchOnKeyboard();
     int getSwitchKey();
+    // 纯鼠标开关：只切换“鼠标是否被映射接管”，不产生任何触摸
+    bool isValidReleaseMouseKey();
+    int getReleaseMouseKey();
 
     bool isValidMouseMoveMap();
     bool isValidSteerWheelMap();
@@ -162,6 +165,7 @@ private:
 
     QVector<KeyMapNode> m_keyMapNodes;
     KeyNode m_switchKey = { AT_KEY, Qt::Key_QuoteLeft };
+    int m_releaseMouseKey = Qt::Key_unknown;
 
     // just for return
     KeyMapNode m_invalidNode;

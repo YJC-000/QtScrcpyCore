@@ -44,6 +44,14 @@ void KeyMap::loadKeyMap(const QString &json)
     m_switchKey.type = switchKey.first;
     m_switchKey.key = switchKey.second;
 
+    // releaseMouseKey（可选）：按下只切换鼠标释放状态，不触发任何触摸，其他映射不受影响
+    if (checkItemString(rootObj, "releaseMouseKey")) {
+        QPair<ActionType, int> releaseMouseKey = getItemKey(rootObj, "releaseMouseKey");
+        if (releaseMouseKey.first == AT_KEY) {
+            m_releaseMouseKey = releaseMouseKey.second;
+        }
+    }
+
     // mouseMoveMap
     if (checkItemObject(rootObj, "mouseMoveMap")) {
         QJsonObject mouseMoveMap = getItemObject(rootObj, "mouseMoveMap");
@@ -352,6 +360,16 @@ bool KeyMap::isSwitchOnKeyboard()
 int KeyMap::getSwitchKey()
 {
     return m_switchKey.key;
+}
+
+bool KeyMap::isValidReleaseMouseKey()
+{
+    return m_releaseMouseKey != Qt::Key_unknown;
+}
+
+int KeyMap::getReleaseMouseKey()
+{
+    return m_releaseMouseKey;
 }
 
 const KeyMap::KeyMapNode &KeyMap::getMouseMoveMap()
